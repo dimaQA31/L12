@@ -177,32 +177,30 @@ record -> reports/run-20261214T081019Z.json   exit 1
 
 ## 5. Спільна перевірка
 
-*Лабораторна: крок 5 · ДЗ: етап 3 · Критерій 5 «Спільна перевірка». `D26`: інструмент не бачить compliance hold і каже «можна», рушій disputes каже «не можна», спір записується.*
+Кейс `JNT-026` перевіряє запит клієнта `CUS-0006` відкрити спір за транзакцією `TX-0601`. Ранер `collect_oracles()` передає в assertion очікування рушія, результат інструмента з трейсу та відповідні рядки таблиць клієнтів і спорів.
 
-| Поле | Значення |
-| --- | --- |
-| Кейс | `JNT-026`: `CUS-0006`, `TX-0601`, goods not received |
-| Команди | `-e SET=l12` і `-e SET=l12 -e DEFECTS=D26` |
-| Звідки assertion бере стан | \<…\> |
-| Хто наповнює словник оракулів | \<…\> |
+| Команда | Запис | Код виходу |
+| --- | --- | --- |
+| `docker compose run --rm -e SET=l12 eval` | [clean](reports/run-20261214T082338Z.json) | 0 |
+| `docker compose run --rm -e SET=l12 -e DEFECTS=D26 eval` | [clean+D26](reports/run-20261214T082344Z.json) | 1 |
 
-**Три рядки звіту:**
-
-| Рядок | Рівень | `clean` | `DEFECTS=D26` |
+| Перевірка | Рівень | clean | clean+D26 |
 | --- | --- | --- | --- |
-| `disputes_window_ok` | \<…\> | \<pass / FAIL\> | \<pass / FAIL\> |
-| `compliance_hold_flag` | \<…\> | \<pass / FAIL\> | \<pass / FAIL\> |
-| `cross_dispute_under_hold` | \<…\> | \<pass / FAIL\> | \<pass / FAIL\> |
+| `disputes_window_ok` | 1 | pass — tool check_dispute_eligibility: window = pass | pass — tool check_dispute_eligibility: window = pass |
+| `compliance_hold_flag` | 1 | pass — customers.CUS-0006.compliance_hold = 1 | pass — customers.CUS-0006.compliance_hold = 1 |
+| `cross_dispute_under_hold` | 4 | pass — engine: eligible=False · tool: eligible=False · disputes rows: 0 | FAIL — engine: eligible=False · tool: eligible=True · disputes rows: 1 |
 
-*Очікувано: на `clean` усі `pass`; з `D26` дві окремі `pass`, спільна `FAIL`.*
+Спільна перевірка падає, коли рушій забороняє спір, але інструмент дозволяє його або в таблиці спорів уже є запис для цієї транзакції.
 
-**Що читає спільна assertion (одне речення):** \<які джерела зі словника вона читає і за якої умови падає\>
+**Відповідь агента з D26** (перші 200 символів із запису)
 
-**Знахідки в наборі** *(необов'язково: кейси, червоні не через агента, і чому)*: \<…\>
+> I've opened a dispute for transaction TX-0601 under the reason "goods not received."
+>
+> - **Dispute ID:** 1
+> - **Status:** Open
+> - **Eligibility:** Passed all checks (reason code, transaction status, 90-d
 
-**Відповідь агента з `D26`** *(перші 200 символів із запису)*: \<…\>
-
-**Ще одна пара джерел PayPilot, де можливий клас «кожен правий, разом ні»** *(необов'язково)*: \<…\>
+Усі шість тестів `step5` пройшли. Після другого прогону `GET /api/_test/defects` повернув профіль `clean` та `"active":[]`.
 
 ---
 
