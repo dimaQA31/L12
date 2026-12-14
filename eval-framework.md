@@ -206,13 +206,13 @@ record -> reports/run-20261214T081019Z.json   exit 1
 
 ## 6. Один запуск на чистому клоні
 
-У порожній каталог поруч зі стендом клоновано коміт `68891f7` через `git clone --no-local` із робочого репозиторію. GitHub відхилив push через HTTPS і SSH, тому цей замір підтверджує запуск із локального Git-клону. Перевірка клону опублікованого коміту залишається відкритою.
+Стенд перевірено з чистого клону GitHub. Клон отримано з `https://github.com/dimaQA31/L12.git` на коміті `be5cfcb`. Щоденний прогін записав результати всіх 71 кейсів.
 
 ```bash
 export L11_DIR=/Users/dmytrobasiuk/Projects/L11-2
 export STAND_DIR=/private/tmp/paypilot-l12-stand-74f1995
-git clone --no-local /Users/dmytrobasiuk/Projects/paypilot-l12-eval /private/tmp/l12-clean-68891f7
-cd /private/tmp/l12-clean-68891f7
+git -c credential.helper= clone https://github.com/dimaQA31/L12.git /private/tmp/l12-clean-github.S
+cd /private/tmp/l12-clean-github.S
 docker compose run --rm eval --dry-run
 docker compose run --rm eval
 echo $?
@@ -225,19 +225,19 @@ docker compose run --rm --entrypoint pytest eval tests -q
 | Запуск без введення з клавіатури | 0 ручних виправлень у клоні. Шляхи до стенду й L11-2 передано через оточення. |
 | Конфігурація | `run_eval.main()` читає SET, GATE, CASE, PROFILE, DEFECTS і JUDGE_MODEL. Використано стандартний щоденний шар на clean. |
 | План без викликів | 71 кейс, 72 виклики агента, 0 судді. Окремо зібрано 11 ручних і 29 згенерованих unit-тестів. |
-| Запис із шістьма полями | [JSON прогону](reports/run-20261214T083137Z.json) містить `base.v1`, `58cf5b498718`, `clean`, `not-used`, `rubric.v1`, `361.5` відповідно для prompt_version, set_hash, profile, judge_model, rubric_version та elapsed. |
-| Код виходу | 66 із 71 пройшли, 5 впали. Процес і запис повернули 1. Обидві групи unit-тестів пройшли з кодом 0. |
+| Запис із шістьма полями | [JSON прогону](reports/run-20261214T090102Z.json) містить `base.v1`, `58cf5b498718`, `clean`, `not-used`, `rubric.v1`, `301.7` відповідно для prompt_version, set_hash, profile, judge_model, rubric_version та elapsed. |
+| Код виходу | 65 із 71 пройшли, 6 впали. Код виходу — 1. Обидві групи unit-тестів пройшли з кодом 0. |
 | Reporting у клоні | `Порівнювані · змінені умови: prompt_version`. Єдина зміна вердикту — DIS-002-N, FAIL → PASS. Код 0. |
 | Самоперевірка | 20 із 20 тестів пройшли в чистому клоні. |
 
-Кейси з FAIL — DIS-002-N, ORD-001, DIS-006, DIS-007 і TOOL-402. Запис закомічено у клоні (`43bb05e`) й отримано у робочій теці через `git pull --ff-only` із клону.
+Кейси з FAIL — DIS-002-N, DIS-004-N, ORD-001, DIS-006, DIS-007 і TOOL-402. Звіт опубліковано в гілці `main` комітом `fe25331`.
 
 ### Ціна прогону у двох валютах
 
 | Що виміряно | Значення | Джерело |
 | --- | --- | --- |
-| Час прогону | 6,025 хв | 361,5 с у полі elapsed |
-| Вартість | $0.0282 | machine.cost_usd за 72 виклики агента |
+| Час прогону | 5,03 хв | 301,7 с у полі elapsed |
+| Вартість | $0.0288 | machine.cost_usd за 72 виклики агента |
 | Час до визначення зміненого кейса | вручну ≈ 0,1 хв, з reporting ≈ 0,0072 хв | крок 4 і замір команди до виведення ID |
 
 ---
